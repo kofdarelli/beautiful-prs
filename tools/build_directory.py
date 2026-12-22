@@ -15,6 +15,10 @@ OUT = ROOT / "directory"
 SKILL = "skills/beautiful-prs/SKILL.md"
 SCHEMA = "skills/beautiful-prs/references/schema.md"
 
+# Scripts, installs, and names of image or font files: each gets a version refused.
+FORBIDDEN = re.compile(r"\.py\b|\.mjs\b|archify|--no-circle|\bnpx\b|pip install|"
+                       r"\.(?:png|jpe?g|gif|webp|svg|ico|bmp|avif|ttf|otf|woff2?|mp4)\b", re.I)
+
 CIRCLE = """2. **Ring the change as you take the picture.** Just before each shot, lay an empty box over the
    page around what changed, 8 px bigger on every side. It floats on top, so nothing moves:
 
@@ -24,7 +28,8 @@ CIRCLE = """2. **Ring the change as you take the picture.** Just before each sho
 
    - Measure the text itself (a DOM `Range` gives its rectangle), not its paragraph, which is
      often as wide as the page. For a button, field or picture, measure the whole element.
-   - Ring the whole phrase, such as "Total $51.00". If two rings would touch, draw one around both.
+   - Ring the whole phrase, such as "Total $51.00". If the new words joined a line that was already
+     there, ring that whole line. If two rings would touch, draw one around both.
    - If something exists only in After, ring it there and leave Before without a ring.
    - If anyone would spot the change, skip the ring.
    - Crop both shots the same way, without large empty areas.
@@ -59,6 +64,11 @@ def swap(text, start, end, new):
     return text[:text.index(start)] + new + text[text.index(end):]
 
 
+def name_the_file(match):
+    """The directory refuses an icon next to text that names an image file, so describe it instead."""
+    return f"<{match[1]} {'video' if match[0].endswith('mp4') else 'picture'}>"
+
+
 def build():
     skill = (ROOT / SKILL).read_text(encoding="utf-8")
     skill = swap(skill, "2. **Circle the change:**", "**Phone width too:**", CIRCLE)
@@ -68,11 +78,15 @@ def build():
                  "ring the changes in the same run;\n  look at")
     skill = swap(skill, "One retake each, then use", "\n- **Don't fight the setup.**",
                  "One retake each, then leave the ring out and name the change in the caption.")
+    skill = swap(skill, "Use plain `![alt](./file.png)`:", "\n  The alt text says",
+                 "Use plain `![alt](./<file>)`: `gh` does not upload\n  `<img src>`. Save the pictures as PNG "
+                 "files, and put their real names wherever this page says\n  `<before picture>` or `<after picture>`.")
+    skill = re.sub(r"\b(before|after)\.(?:png|mp4)\b", name_the_file, skill)
     schema = (ROOT / SCHEMA).read_text(encoding="utf-8")
     schema = swap(schema, "## 1. Get the change", "````markdown\n```mermaid", READ_CHANGE)
     schema = swap(schema, "**Either way,** put", " the table of changes right", "Put")
     for name, text in ((SKILL, skill), (SCHEMA, schema)):
-        left = re.search(r"\.py\b|\.mjs\b|archify|--no-circle|\bnpx\b|pip install", text, re.I)
+        left = FORBIDDEN.search(text)
         if left:
             sys.exit(f"build_directory.py: {name} still mentions {left.group()!r}. Update the script.")
     return {

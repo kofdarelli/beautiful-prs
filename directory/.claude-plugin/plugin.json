@@ -1,7 +1,7 @@
 {
   "name": "beautiful-prs",
   "displayName": "Beautiful PRs",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Pull requests people can review in ten seconds: a picture of what changed, circled in red, and short honest text around it.",
   "author": { "name": "John Kofdarelli", "url": "https://github.com/kofdarelli" },
   "homepage": "https://github.com/kofdarelli/beautiful-prs",

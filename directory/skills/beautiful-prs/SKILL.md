@@ -104,7 +104,8 @@ For every kind of picture:
 
    - Measure the text itself (a DOM `Range` gives its rectangle), not its paragraph, which is
      often as wide as the page. For a button, field or picture, measure the whole element.
-   - Ring the whole phrase, such as "Total $51.00". If two rings would touch, draw one around both.
+   - Ring the whole phrase, such as "Total $51.00". If the new words joined a line that was already
+     there, ring that whole line. If two rings would touch, draw one around both.
    - If something exists only in After, ring it there and leave Before without a ring.
    - If anyone would spot the change, skip the ring.
    - Crop both shots the same way, without large empty areas.
@@ -127,7 +128,7 @@ reviewer would see it in the pictures.
 ### Video
 
 Record the same steps on both sides, MP4, a few seconds, under 10 MB. A video only plays when it is
-alone on its line, so no table: write "Before", then `![before](./before.mp4)` on its own line with
+alone on its line, so no table: write "Before", then `![before](./<before video>)` on its own line with
 blank lines around it, then the same for After. Attach it like an image.
 
 ### Logic
@@ -176,7 +177,7 @@ If the picture isn't a pair of screenshots, it takes the table's place.
 
 | Before | After |
 |---|---|
-| ![Before: <what it shows>](./before.png) | ![After: <what it shows>](./after.png) |
+| ![Before: <what it shows>](./<before picture>) | ![After: <what it shows>](./<after picture>) |
 | <What was wrong.> | <What is right now.> |
 
 <!-- /beautiful-prs:picture -->
@@ -211,13 +212,13 @@ the blank lines:
 
 | Before | After |
 |---|---|
-| ![Before: <…>](./cart/before.png) | ![After: <…>](./cart/after.png) |
+| ![Before: <…>](./cart/<before picture>) | ![After: <…>](./cart/<after picture>) |
 
 **Checkout:** <what changed here>
 
 | Before | After |
 |---|---|
-| ![Before: <…>](./checkout/before.png) | ![After: <…>](./checkout/after.png) |
+| ![Before: <…>](./checkout/<before picture>) | ![After: <…>](./checkout/<after picture>) |
 
 <details>
 <summary><How many> more: <the page names></summary>
@@ -230,7 +231,9 @@ the blank lines:
 - **Opening:** one or two sentences, no heading. The problem as someone met it, then the
   issue link if there is one. With no report to go on, say what was wrong before the
   change. If you are guessing the reason, ask the user or leave it out.
-- **Picture:** straight after. Use plain `![alt](./file.png)`: `gh` does not upload `<img src>`.
+- **Picture:** straight after. Use plain `![alt](./<file>)`: `gh` does not upload
+  `<img src>`. Save the pictures as PNG files, and put their real names wherever this page says
+  `<before picture>` or `<after picture>`.
   The alt text says what the image shows. The row under the images is one short sentence each,
   about the same length: the longer one makes its picture bigger.
   Keep the two hidden comments: they mark the part that is safe to replace later.
@@ -270,11 +273,11 @@ Only when the user asked for a PR. Otherwise show them the title and body and st
 ```bash
 git push -u origin HEAD
 gh pr create --title "…" --body-file "$PR/body.md" \
-  --attach "$PR/before.png" --attach "$PR/after.png"
+  --attach "$PR/<before picture>" --attach "$PR/<after picture>"
 ```
 
 Add `--base <branch>` if the PR isn't for the default branch, and one `--attach` for every image,
-such as `--attach "$PR/cart/before.png"`. `gh` uploads the files and swaps the links in the body.
+such as `--attach "$PR/cart/<before picture>"`. `gh` uploads the files and swaps the links in the body.
 This needs `gh` 2.99 or newer and write access to the repo. If either is missing, open the PR
 without `--attach`, with `_Screenshots to follow_` in place of the table, then give the user the
 image paths and the table to drag them into.
