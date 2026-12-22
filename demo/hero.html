@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Source of assets/hero.png: 1280x640, so it also works as the repo's social preview. -->
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; height: 640px; background: #17594a; color: #fff; font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; position: relative; }
+  h1 { position: absolute; left: 56px; top: 40px; font-size: 58px; font-weight: 700; letter-spacing: -1.5px; }
+  .say { position: absolute; left: 60px; top: 122px; font-size: 25px; color: #cfe3da; }
+  .pr { position: absolute; left: 56px; right: 56px; top: 186px; height: 520px; background: #fff; color: #1f2328; border-radius: 12px; padding: 24px 32px; }
+  h2 { font-size: 27px; font-weight: 600; } h2 span { color: #6b747d; font-weight: 400; }
+  p { font-size: 18px; margin: 9px 0 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: 17px; }
+  td, th { border: 1px solid #d1d9e0; padding: 8px 12px; width: 50%; text-align: left; }
+  th { text-align: center; } img { width: 100%; height: 222px; object-fit: cover; object-position: bottom; display: block; }
+</style>
+<h1>Beautiful PRs</h1>
+<div class="say">Your agent circles what changed, so the reviewer doesn’t have to look for it.</div>
+<div class="pr">
+  <h2>Charge the discounted total on invoices <span>#215</span></h2>
+  <p>Customers with a discount code saw the full price on their invoice.</p>
+  <table>
+    <tr><th>Before</th><th>After</th></tr>
+    <tr><td><img src="../assets/before.png"></td><td><img src="../assets/after.png"></td></tr>
+    <tr><td>The total ignores the discount.</td><td>The total and the button both include it.</td></tr>
+  </table>
+</div>
+</html>

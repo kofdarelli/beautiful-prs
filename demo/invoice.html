@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- A made-up invoice page. The example PR changes it, and its screenshots are in the README. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Invoice 2041</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: #1d2b2a; background: #eef1ec; padding: 36px; }
+  main { width: 720px; background: #fff; border: 1px solid #d5dcd3; border-radius: 10px; padding: 30px 34px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+  h1 { font-size: 24px; } header span { color: #5c6b68; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td, th { padding: 10px 0; border-bottom: 1px solid #e6ebe4; text-align: right; font-weight: 400; }
+  th { color: #5c6b68; font-size: 14px; } td:first-child, th:first-child { text-align: left; }
+  .sum td { border: 0; padding: 5px 0; } .sum:first-of-type td { padding-top: 14px; }
+  .total td { font-size: 21px; font-weight: 650; padding-top: 10px; }
+  footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; color: #5c6b68; }
+  button { font: 600 16px "Segoe UI", system-ui, sans-serif; color: #fff; background: #17594a; border: 0; border-radius: 7px; padding: 12px 22px; width: 160px; }
+</style>
+<main>
+  <header><h1>Invoice 2041</h1><span>Maya Sample · due 14 March</span></header>
+  <table>
+    <tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr>
+    <tr><td>Oak shelf, 90 cm</td><td>2</td><td>$240.00</td><td>$480.00</td></tr>
+    <tr><td>Wall lamp, brass</td><td>3</td><td>$130.00</td><td>$390.00</td></tr>
+    <tr><td>Coat hook</td><td>12</td><td>$9.50</td><td>$114.00</td></tr>
+  </table>
+  <table>
+    <tr class="sum"><td>Subtotal</td><td id="subtotal"></td></tr>
+    <tr class="sum"><td>Discount (SPRING10)</td><td id="discount"></td></tr>
+    <tr class="sum total"><td>Total</td><td id="total"></td></tr>
+  </table>
+  <footer><span>Pay by card or bank transfer.</span><button id="pay"></button></footer>
+</main>
+<script>
+  const lines = [[2, 240], [3, 130], [12, 9.5]];
+  const subtotal = lines.reduce((sum, [quantity, price]) => sum + quantity * price, 0);
+  const discount = subtotal * 0.1;
+  const total = subtotal;
+
+  const show = (id, text) => { document.getElementById(id).textContent = text; };
+  const money = (amount) => '$' + amount.toFixed(2);
+  show('subtotal', money(subtotal));
+  show('discount', '−' + money(discount));
+  show('total', money(total));
+  show('pay', 'Pay ' + money(total));
+</script>
+</html>
