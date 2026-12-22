@@ -6,6 +6,9 @@
   "author": { "name": "John Kofdarelli", "url": "https://github.com/kofdarelli" },
   "homepage": "https://github.com/kofdarelli/beautiful-prs",
   "repository": "https://github.com/kofdarelli/beautiful-prs",
+  "documentationUrl": "https://github.com/kofdarelli/beautiful-prs/blob/main/directory/README.md",
+  "privacyPolicyUrl": "https://github.com/kofdarelli/beautiful-prs/blob/main/directory/README.md#what-it-runs-and-sends",
+  "termsOfServiceUrl": "https://github.com/kofdarelli/beautiful-prs/blob/main/LICENSE",
   "license": "MIT",
   "keywords": ["pull-request", "github", "code-review", "screenshots", "before-after", "schema-diagram"]
 }
