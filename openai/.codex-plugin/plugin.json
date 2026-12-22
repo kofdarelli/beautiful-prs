@@ -1,0 +1,39 @@
+{
+  "name": "beautiful-prs",
+  "version": "1.1.3",
+  "description": "Pull requests people can review in ten seconds: a picture of what changed, circled in red, and short honest text around it.",
+  "author": { "name": "John Kofdarelli", "url": "https://github.com/kofdarelli" },
+  "homepage": "https://github.com/kofdarelli/beautiful-prs",
+  "repository": "https://github.com/kofdarelli/beautiful-prs",
+  "license": "MIT",
+  "keywords": ["pull-request", "github", "code-review", "screenshots", "before-after", "schema-diagram"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Beautiful PRs",
+    "shortDescription": "PRs that show what changed",
+    "longDescription": "Writes GitHub pull requests that show the change before anyone opens the code. It picks a picture that fits: before and after screenshots with the change circled in red, real command output, a small table of numbers, or a database diagram. Around it goes short text: what was wrong, what is different now, where to look first, what was checked and what was not.\n\nBefore opening anything, it reads the change for passwords and keys, leftover debug code and tests that don't catch the bug.\n\nFor developers who open pull requests with Codex, and for the people who review them. It works in a Git repository on your computer. It needs the GitHub CLI 2.99 or newer, signed in with write access to the repository, and Python 3.9 or newer with the Pillow package to circle changes. Screenshots need a browser tool or your project's own browser tests. It only opens a pull request when you ask for one.",
+    "developerName": "John Kofdarelli",
+    "category": "Developer Tools",
+    "capabilities": ["Write pull request titles and descriptions", "Compare and circle screenshots", "Draw database changes", "Open and update pull requests on GitHub"],
+    "websiteURL": "https://github.com/kofdarelli/beautiful-prs",
+    "supportURL": "https://github.com/kofdarelli/beautiful-prs/issues",
+    "privacyPolicyURL": "https://github.com/kofdarelli/beautiful-prs/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/kofdarelli/beautiful-prs/blob/main/LICENSE",
+    "defaultPrompt": [
+      "Open a PR for this branch.",
+      "Rewrite my pull request's description and add before and after screenshots.",
+      "Show me the PR title and text for this change, but don't open it yet."
+    ],
+    "brandColor": "#17594A",
+    "brandColorDark": "#5FBF9F",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "publication": {
+        "release_notes": "First release: before and after screenshots with the change circled, database diagrams, command output and number tables, plus a check for secrets and leftovers before the pull request opens."
+      }
+    }
+  }
+}

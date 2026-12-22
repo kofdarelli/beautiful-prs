@@ -1,0 +1,9 @@
+interface:
+  display_name: "Beautiful PRs"
+  short_description: "PRs that show what changed"
+  brand_color: "#17594A"
+  default_prompt: "Use $beautiful-prs to open a PR for this branch."
+policy:
+  products:
+    - CODEX
+  allow_implicit_invocation: true
