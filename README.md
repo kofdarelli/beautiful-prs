@@ -22,10 +22,10 @@ Ask your agent to open a PR, as you already do.
 
 <img src="assets/claude-and-chatgpt.jpg" width="640" alt="Two clay characters at a desk. The orange one types on a laptop while the mint and white robot circles something on a sheet of paper with a red marker.">
 
-## One picture, then short text
+## A picture first, then short text
 
 An agent can write 400 words about a change and still leave you hunting for it. This skill has one
-main rule: **every PR gets one picture of what changed.** The agent picks the kind that fits.
+main rule: **every PR shows a picture of what changed.** The agent picks the kind that fits.
 
 | You changed | The reviewer sees |
 |---|---|
@@ -37,13 +37,16 @@ main rule: **every PR gets one picture of what changed.** The agent picks the ki
 | Speed or size | The numbers, and how they were measured |
 | Command output | The output, before and after |
 
+One is often enough. If several pages change, each gets its own Before and After, the most important
+first, and anything past the third is folded away.
+
 Around it: why, what changes, and what was checked. The agent also has to say what it did
 **not** check, which is usually the first thing a reviewer needs to know.
 
 ## The red circles
 
 The agent doesn't guess where to draw them. `circle.py` compares the two screenshots, rings
-whatever differs, and crops long pages the same way:
+whatever differs, skips what only moved down the page, and crops long pages the same way:
 
 ```bash
 python circle.py raw-before.png raw-after.png --out pr/

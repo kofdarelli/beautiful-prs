@@ -1,13 +1,30 @@
 ---
 name: beautiful-prs
-description: Write pull requests a reviewer understands in ten seconds, with one picture of what changed. Use whenever you open a GitHub pull request, write or rewrite its title or description, or add before/after screenshots to it. Circles visual changes in red and uploads the images with gh; uses real output, a diff, numbers or a schema diagram when the change isn't visual.
+description: Write pull requests a reviewer understands in ten seconds, with a picture of what changed. Use whenever you open a GitHub pull request, write or rewrite its title or description, or add before/after screenshots to it. Circles visual changes in red and uploads the images with gh; uses real output, a diff, numbers or a schema diagram when the change isn't visual.
 ---
 
 # Beautiful PRs
 
 A reviewer should know what changed, and believe it works, before opening the diff.
-**Every PR gets one picture of what changed**, and short text around it. A picture can be a
-screenshot, a diagram, a small table or a few lines of real output.
+**Every PR shows a picture of what changed**, with short text around it. One is often enough; use
+as many as the change needs. A picture can be a screenshot, a diagram, a small table or a few lines
+of real output.
+
+## Be quick
+
+This is the last small step of the work, not a project of its own. Aim for two minutes, not counting
+the time the app takes to start or a slow test suite.
+
+- **Use what you already have.** Screenshots, output and test results from this session count if the
+  code hasn't changed since. Shoot the Before while the old version is still running, if you can.
+- **Work in batches.** One script shoots every page of both versions; one command circles them all;
+  look at all the images together, once. Start the two versions at the same time.
+- **Good enough is done.** Retake a picture only if it misleads: wrong page, private data, a ring on
+  the wrong thing. One retake each, then use `--no-circle` and name the change in the caption.
+- **Don't fight the setup.** If the old version won't start after two tries, show After only and say
+  so. If the tests take minutes, let CI run them and put that under Not checked.
+- **Small change, small PR.** For a fix of a few lines: the opening, the picture and Checked. Leave out
+  What changes when the picture already says it.
 
 ## 1. Pick the picture
 
@@ -27,7 +44,16 @@ Pick by what changed, not by what is easy to produce.
 | Structure only | A short file tree as a `diff` block |
 | Docs, config, dependency bumps | The one exception: none. |
 
-Two kinds of change can need two pictures. More than three usually means it should be two PRs.
+**How many?** One for each thing a reviewer has to see, the most important first:
+
+- **Different changes on several pages, or in several states** (empty, error, mobile): a picture of
+  each. Before and After count as one picture. Pages that share one of the changes and have nothing
+  else to show get a line of text, next to the pictures.
+- **The same change on many pages,** such as a new header: the page where it matters most, then one
+  line naming the other pages. Add a page only if it looks different there.
+- **More than three:** show the first three and fold the rest (see "Several pictures" in part 3).
+- **Pictures of unrelated changes:** tell the user it may read better as separate PRs. The number of
+  pictures alone is not a reason to split.
 
 ## 2. Get both sides
 
@@ -57,8 +83,9 @@ For every kind of picture:
    ```
 
    The script is in this skill's folder, so use its full path. It needs the Pillow package: if
-   that is missing, ask the user before installing it. It compares the two shots, rings what differs in both,
-   crops tall or very wide ones the same way, and writes `$PR/before.png` and `$PR/after.png`.
+   that is missing, ask the user before installing it. It compares the two
+   shots, rings what differs, skips what only moved, crops long, very wide or half-empty shots the
+   same way, and writes `$PR/before.png` and `$PR/after.png`.
 
    | It says | Do this |
    |---|---|
@@ -66,10 +93,14 @@ For every kind of picture:
    | Too much changed | If anyone would spot it, add `--no-circle`. If one thing pushed the page down, circle the cause: `--circle X0 Y0 X1 Y1`. |
    | It circled a clock, avatar or ad | `--ignore X0 Y0 X1 Y1` |
 
-3. **Look at both images.** The circle must sit on the change, a stranger must be able to tell
+3. **Look at the images.** The circle must sit on the change, a stranger must be able to tell
    which page this is, and nothing private may show (cover it with `--hide X0 Y0 X1 Y1`). Side by
    side, GitHub shows each about 400 px wide: if the text is too small at that size, use a
-   narrower window or `--crop X0 Y0 X1 Y1`.
+   narrower window or `--crop X0 Y0 X1 Y1`. All these numbers are pixels in the raw screenshot.
+
+**Several pages:** repeat this for each one with its own folder, such as `--out "$PR/cart"` and
+`--out "$PR/checkout"`. The files are always called `before.png` and `after.png`, so a shared folder
+would overwrite them.
 
 ### Video
 
@@ -143,6 +174,31 @@ If the picture isn't a pair of screenshots, it takes the table's place.
 - **To undo:** <revert this PR, or what a revert won't bring back>
 ```
 
+**Several pictures:** put them all between the two hidden comments, each under a bold line that names
+the page and what to look at, so the row of captions is optional. Fold any after the third, keeping
+the blank lines:
+
+```markdown
+**Cart:** <what changed here>
+
+| Before | After |
+|---|---|
+| ![Before: <…>](./cart/before.png) | ![After: <…>](./cart/after.png) |
+
+**Checkout:** <what changed here>
+
+| Before | After |
+|---|---|
+| ![Before: <…>](./checkout/before.png) | ![After: <…>](./checkout/after.png) |
+
+<details>
+<summary><How many> more: <the page names></summary>
+
+<the same bold line and table for each>
+
+</details>
+```
+
 - **Opening:** one or two sentences, no heading. The problem as someone met it, then the
   issue link if there is one. With no report to go on, say what was wrong before the
   change. If you are guessing the reason, ask the user or leave it out.
@@ -179,6 +235,7 @@ gh pr create --title "…" --body-file "$PR/body.md" \
   --attach "$PR/before.png" --attach "$PR/after.png"
 ```
 
+Add one `--attach` for every image, such as `--attach "$PR/cart/before.png"`.
 `gh` uploads the files and swaps the links in the body. This needs `gh` 2.99 or newer and write
 access to the repo. If either is missing, open the PR without `--attach`, with `_Screenshots to
 follow_` in place of the table, then give the user the image paths and the table to drag them into.
@@ -193,6 +250,6 @@ Then open the PR page or run `gh pr view --json body`: every image link must sta
 
 1. Fetch the live text: `gh pr view --json title,body`. Someone may have edited it.
 2. If the picture no longer matches, retake it and replace only what is between the two
-   `beautiful-prs:picture` comments.
+   `beautiful-prs:picture` comments. With several, keep the ones that are still true.
 3. Correct any sentence that is out of date. Leave everything other people wrote.
 4. Save with `gh pr edit --body-file "$PR/body.md"`, with `--attach` for new images only.

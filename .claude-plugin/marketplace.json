@@ -6,7 +6,7 @@
     {
       "name": "beautiful-prs",
       "source": "./",
-      "description": "Pull requests people can review in ten seconds: one picture of what changed, circled in red, and short honest text around it."
+      "description": "Pull requests people can review in ten seconds: a picture of what changed, circled in red, and short honest text around it."
     }
   ]
 }

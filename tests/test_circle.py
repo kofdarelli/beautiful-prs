@@ -67,7 +67,8 @@ class CircleTest(unittest.TestCase):
 
     def test_both_shots_get_the_same_crop_and_circle(self):
         tall = (1000, 2400)
-        self.circles(self.run_on(page(size=tall), page((800, 300, 860, 320), size=tall)))
+        footer = (40, 2300, 700, 2320)
+        self.circles(self.run_on(page(footer, size=tall), page(footer, (800, 300, 860, 320), size=tall)))
         before, after = self.out("before"), self.out("after")
         self.assertEqual(before.size, after.size)
         self.assertEqual(before.size, (1000, 600))
@@ -78,6 +79,12 @@ class CircleTest(unittest.TestCase):
     def test_one_window_is_not_cropped(self):
         self.circles(self.run_on(page(), page((800, 300, 860, 320))))
         self.assertEqual(self.out("after").size, (1000, 700))
+
+    def test_a_large_empty_side_is_cut_off(self):
+        wide = (2000, 700)
+        self.circles(self.run_on(page(size=wide), page((800, 300, 860, 320), size=wide)))
+        for name in ("before", "after"):
+            self.assertEqual(self.out(name).size, (921, 700))
 
     def test_circle_does_not_cover_the_change(self):
         self.circles(self.run_on(page(), page((800, 300, 860, 320)), "--full"))
@@ -90,6 +97,30 @@ class CircleTest(unittest.TestCase):
         result = self.run_on(page(), page(shift=30))
         self.assertEqual(result.returncode, 4)
         self.assertFalse((self.dir / "out").exists())
+
+    def test_content_that_only_moved_is_not_circled(self):
+        def shop(*lines):
+            image = Image.new("RGB", (1000, 700), "white")
+            draw = ImageDraw.Draw(image)
+            for i, (width, colour) in enumerate(lines):
+                for x in range(40, 40 + width, 12):     # letters
+                    draw.rectangle((x, 40 + i * 60, x + 7, 60 + i * 60 - x % 5), fill=colour)
+            return image
+        title, total, button = (300, "black"), (200, "navy"), (150, "gray")
+        result = self.run_on(shop(title, button), shop(title, total, button))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([line.split()[-1] for line in result.stdout.splitlines() if "circled" in line], ["after"])
+        (box,) = [tuple(map(int, line.split()[1:5])) for line in result.stdout.splitlines() if "circled" in line]
+        for got, want in zip(box, (40, 100, 240, 121)):
+            self.assertAlmostEqual(got, want, delta=6)
+
+    def test_the_ring_takes_in_the_whole_phrase(self):
+        words = [(800 + i * 14, 300, 808 + i * 14, 316) for i in range(5)]
+        (box,) = self.circles(self.run_on(page(*words[:4]), page(*words)))
+        self.assertAlmostEqual(box[0], 800, delta=4)
+
+    def test_rings_that_would_touch_become_one(self):
+        self.assertEqual(len(self.circles(self.run_on(page(), page((800, 300, 860, 320), (800, 345, 860, 365))))), 1)
 
     def test_manual_circle_wins(self):
         self.assertEqual(self.circles(self.run_on(page(), page(shift=30), "--circle", 40, 40, 700, 60)),
