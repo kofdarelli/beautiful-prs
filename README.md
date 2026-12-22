@@ -1,8 +1,18 @@
+<div align="center">
+
+<img src="assets/icon.webp" width="220" alt="Two clay characters at a desk: one types on a laptop, the other circles something on paper with a red marker">
+
 # Beautiful PRs
 
-A skill that makes your coding agent write pull requests people can review in ten seconds.
+**Ask your agent to open a PR. Get one people can review in ten seconds.**
 
-![A pull request with Before and After screenshots of an invoice. The total and the Pay button are circled in red in both.](assets/hero.png)
+[Install](#install) · [See a real one](https://github.com/kofdarelli/beautiful-prs/pull/1) · [How it works](#a-picture-first-then-short-text)
+
+<img src="assets/example.png" width="720" alt="A pull request with Before and After screenshots of an invoice. The total and the Pay button are circled in red in both.">
+
+</div>
+
+## Install
 
 **Claude Code**
 
@@ -16,11 +26,7 @@ A skill that makes your coding agent write pull requests people can review in te
 npx skills add kofdarelli/beautiful-prs
 ```
 
-**[See a real one: pull request #1](https://github.com/kofdarelli/beautiful-prs/pull/1)**
-
-Ask your agent to open a PR, as you already do.
-
-<img src="assets/claude-and-chatgpt.jpg" width="640" alt="Two clay characters at a desk. The orange one types on a laptop while the mint and white robot circles something on a sheet of paper with a red marker.">
+Then ask your agent to open a PR, as you already do.
 
 ## A picture first, then short text
 
