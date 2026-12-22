@@ -1,0 +1,12 @@
+{
+  "name": "kofdarelli",
+  "description": "Agent skills by John Kofdarelli",
+  "owner": { "name": "John Kofdarelli", "url": "https://github.com/kofdarelli" },
+  "plugins": [
+    {
+      "name": "beautiful-prs",
+      "source": "./",
+      "description": "Pull requests people can review in ten seconds: one picture of what changed, circled in red, and short honest text around it."
+    }
+  ]
+}

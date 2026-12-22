@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.9"
-# dependencies = ["pillow>=10"]
-# ///
 """Find what changed between two screenshots, circle it in red, and crop both the same way.
 
     python circle.py BEFORE AFTER --out DIR           find the changes and circle them
@@ -27,7 +23,7 @@ from pathlib import Path
 try:
     from PIL import Image, ImageChops, ImageDraw, ImageFilter
 except ImportError:
-    sys.exit("circle.py needs Pillow: run it with `uv run circle.py ...`, or `pip install pillow`.")
+    sys.exit("circle.py needs the Pillow package for Python.")
 
 RED = (229, 36, 42)
 CELL = 4            # the search works on 4x4 px cells: ignores specks, stays fast on big shots

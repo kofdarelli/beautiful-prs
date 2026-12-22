@@ -4,14 +4,21 @@ A skill that makes your coding agent write pull requests people can review in te
 
 ![A pull request with Before and After screenshots of an invoice. The total and the Pay button are circled in red in both.](assets/hero.png)
 
+**Claude Code**
+
+```
+/plugin install beautiful-prs --marketplace kofdarelli/beautiful-prs
+```
+
+**Codex, Cursor and other agents**
+
 ```bash
 npx skills add kofdarelli/beautiful-prs
 ```
 
 **[See a real one: pull request #1](https://github.com/kofdarelli/beautiful-prs/pull/1)**
 
-Ask your agent to open a PR, as you already do. The `skills` installer sets it up for Claude
-Code, Codex, Cursor and other agents.
+Ask your agent to open a PR, as you already do.
 
 ## One picture, then short text
 
@@ -37,7 +44,7 @@ The agent doesn't guess where to draw them. `circle.py` compares the two screens
 whatever differs, and crops long pages the same way:
 
 ```bash
-uv run circle.py raw-before.png raw-after.png --out pr/
+python circle.py raw-before.png raw-after.png --out pr/
 ```
 
 | Before | After |
@@ -91,10 +98,19 @@ Your repo's own pull request template wins if you have one. The full format is i
 - **[GitHub CLI](https://cli.github.com) 2.99 or newer**, to upload the images. They go to GitHub's
   own storage, never into your repo. It needs write access, so for a fork of someone else's
   project you drag the images in yourself.
-- **Python 3.9+** with [uv](https://docs.astral.sh/uv/) or Pillow, for the circles.
+- **Python 3.9+** with the Pillow package, for the circles.
 - **A way for your agent to take screenshots**, such as Playwright or a built-in browser.
 - **Archify** for the coloured database diagrams. Optional. Generating them from SQLAlchemy needs
   Python 3.12+.
+
+## What it runs and sends
+
+- Two Python scripts from this repo, on your machine. They make no network calls.
+- `git` and your own signed-in `gh`, to push your branch and open the PR you asked for. That is the
+  only time anything leaves your machine: the PR's text and pictures go to GitHub.
+- Archify, only if you installed it yourself.
+
+It has no hooks, no server and no tracking, and it stores nothing.
 
 ## Contributing
 

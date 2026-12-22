@@ -53,11 +53,11 @@ For every kind of picture:
 2. **Circle the change:**
 
    ```bash
-   uv run scripts/circle.py "$PR/raw-before.png" "$PR/raw-after.png" --out "$PR"
+   python scripts/circle.py "$PR/raw-before.png" "$PR/raw-after.png" --out "$PR"
    ```
 
-   Without `uv`: `pip install pillow`, then `python scripts/circle.py …`. The script is in this
-   skill's folder, so use its full path. It compares the two shots, rings what differs in both,
+   The script is in this skill's folder, so use its full path. It needs the Pillow package: if
+   that is missing, ask the user before installing it. It compares the two shots, rings what differs in both,
    crops tall or very wide ones the same way, and writes `$PR/before.png` and `$PR/after.png`.
 
    | It says | Do this |
