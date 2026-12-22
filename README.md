@@ -8,7 +8,9 @@ A skill that makes your coding agent write pull requests people can review in te
 npx skills add kofdarelli/beautiful-prs
 ```
 
-Then ask your agent to open a PR, as you already do. The `skills` installer sets it up for Claude
+**[See a real one: pull request #1](https://github.com/kofdarelli/beautiful-prs/pull/1)**
+
+Ask your agent to open a PR, as you already do. The `skills` installer sets it up for Claude
 Code, Codex, Cursor and other agents.
 
 ## One picture, then short text

@@ -147,7 +147,8 @@ If the picture isn't a pair of screenshots, it takes the table's place.
   issue link if there is one. With no report to go on, say what was wrong before the
   change. If you are guessing the reason, ask the user or leave it out.
 - **Picture:** straight after. Use plain `![alt](./file.png)`: `gh` does not upload `<img src>`.
-  The alt text says what the image shows. The row under the images is one short sentence each.
+  The alt text says what the image shows. The row under the images is one short sentence each,
+  about the same length: the longer one makes its picture bigger.
   Keep the two hidden comments: they mark the part that is safe to replace later.
 - **What changes:** behaviour, not files. Five bullets at most. Say what stays the same if a
   reviewer would wonder.
