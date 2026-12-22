@@ -20,6 +20,12 @@
 /plugin install beautiful-prs --marketplace kofdarelli/beautiful-prs
 ```
 
+**From your Claude account**
+
+[Add it from Anthropic's plugin directory](https://claude.ai/plugins/id/6879b13f-eea5-4037-9dec-c93964f583b5%40anthropic-plugin-directory).
+This edition is instructions only: the same steps, without the scripts that find and circle the
+changes. In Claude Code, pick this or the command above, not both.
+
 **Codex, Cursor and other agents**
 
 ```bash
