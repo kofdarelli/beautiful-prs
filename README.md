@@ -26,7 +26,11 @@
 npx skills add kofdarelli/beautiful-prs
 ```
 
-Then ask your agent to open a PR, as you already do.
+Then ask your agent to open a PR, as you already do. For example:
+
+- "Open a PR for this branch."
+- "Rewrite the description of PR 42 and add before and after screenshots."
+- "Show me the PR title and text for this change, but don't open it yet."
 
 ## A picture first, then short text
 
@@ -48,6 +52,18 @@ first, and anything past the third is folded away.
 
 Around it: why, what changes, and what was checked. The agent also has to say what it did
 **not** check, which is usually the first thing a reviewer needs to know.
+
+## Before anyone reviews it
+
+- **It reads its own changes first.** Debug leftovers go. If there is a password or key in there, it
+  stops before pushing and tells you.
+- **It proves the test works.** A test for a bug fix has to fail on the old code and pass on the new.
+- **It says where to look first,** and which choice it made there.
+- **It gives you steps to try,** with the result you should see, so you can check it without reading
+  code.
+- **It opens changed pages at phone width,** and speaks up if the layout breaks.
+
+Small fixes stay small: a part only appears when it tells you something new.
 
 ## The red circles
 
@@ -87,13 +103,18 @@ Customers with a discount code saw the full price on their invoice. Fixes #214.
 | (screenshot) | (screenshot) |
 | The total ignores the discount. | The total and the button both include it. |
 
+**Look here first:** `invoice.js:42` rounds after the discount, not before, to match the receipt.
+
 ## What changes
 - Invoices, and the Pay button, show the price after the discount.
 - Invoices without a code look exactly as before.
 
+## Try it yourself
+1. Run `npm start` and open invoice 2041.
+2. The total and the Pay button should both say $885.60.
+
 ## Checked
-- Paid a $984.00 invoice with SPRING10: charged $885.60.
-- `npm test`: 48 passed, including a new one for this case.
+- `npm test`: 48 passed. The new `discounted total` test fails on main and passes here.
 - **Not checked:** the PDF export, which has its own total.
 
 ## Before you merge
@@ -121,7 +142,18 @@ Your repo's own pull request template wins if you have one. The full format is i
   only time anything leaves your machine: the PR's text and pictures go to GitHub.
 - Archify, only if you installed it yourself.
 
-It has no hooks, no server and no tracking, and it stores nothing.
+It has no hooks, no server and no tracking. It stores nothing, and nothing is ever sent to the author.
+
+## If something goes wrong
+
+- **"circle.py needs the Pillow package":** install Pillow for the Python your agent uses.
+- **The pictures don't upload:** check that `gh --version` says 2.99 or newer and that you can push to
+  the repo. Otherwise the agent gives you the pictures to drag in.
+- **It circled the wrong thing:** tell your agent what to ignore, such as a clock or an ad.
+- **Anything else:** [open an issue](https://github.com/kofdarelli/beautiful-prs/issues).
+- **A security problem:** use
+  [Report a vulnerability](https://github.com/kofdarelli/beautiful-prs/security/advisories/new), which
+  keeps it private.
 
 ## Contributing
 

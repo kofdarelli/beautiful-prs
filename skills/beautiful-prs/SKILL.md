@@ -23,10 +23,29 @@ the time the app takes to start or a slow test suite.
   the wrong thing. One retake each, then use `--no-circle` and name the change in the caption.
 - **Don't fight the setup.** If the old version won't start after two tries, show After only and say
   so. If the tests take minutes, let CI run them and put that under Not checked.
-- **Small change, small PR.** For a fix of a few lines: the opening, the picture and Checked. Leave out
-  What changes when the picture already says it.
+- **Small change, small PR.** For a fix of a few lines: the opening, the picture and Checked. Every
+  other part is there only when it tells the reviewer something new.
 
-## 1. Pick the picture
+## 1. Read your own diff
+
+Once, before anything else: `git status -s`, then `git diff origin/main...HEAD` (or your base
+branch). Skip lock files and generated code.
+
+- **A password, key, token or `.env` file: stop.** Change nothing, push nothing, open nothing.
+  Finish reading, then tell the user which file and line, without repeating the value, along with
+  anything else you found. Deleting it in a new commit is not enough, because the old commit still
+  holds it, so offer to rewrite the commits that aren't pushed yet. If it was ever pushed, it has to
+  be replaced with a new one where it came from.
+- **Leftovers:** debug prints, commented-out code, a skipped or `.only` test, stray files, and changes
+  nobody asked for. Take out what you added and commit that. Ask about anything you didn't write.
+- **A test for a bug fix has to catch the bug.** Run the new test on the old code: make the base
+  worktree now (part 3) and copy the test in. It must fail there because of the bug, not a missing
+  import. If it passes on both, it tests nothing: fix it. Skip this for a new feature.
+- **It deletes data, changes what people pay, or changes who can log in or see what:** tell the user
+  in plain words, and put that spot under "Look here first" even if the PR is small. No need to
+  wait for an answer: an open PR changes nothing yet.
+
+## 2. Pick the picture
 
 Pick by what changed, not by what is easy to produce.
 
@@ -51,11 +70,11 @@ Pick by what changed, not by what is easy to produce.
   else to show get a line of text, next to the pictures.
 - **The same change on many pages,** such as a new header: the page where it matters most, then one
   line naming the other pages. Add a page only if it looks different there.
-- **More than three:** show the first three and fold the rest (see "Several pictures" in part 3).
+- **More than three:** show the first three and fold the rest (see "Several pictures" in part 4).
 - **Pictures of unrelated changes:** tell the user it may read better as separate PRs. The number of
   pictures alone is not a reason to split.
 
-## 2. Get both sides
+## 3. Get both sides
 
 For every kind of picture:
 
@@ -98,6 +117,14 @@ For every kind of picture:
    side, GitHub shows each about 400 px wide: if the text is too small at that size, use a
    narrower window or `--crop X0 Y0 X1 Y1`. All these numbers are pixels in the raw screenshot.
 
+**Phone width too:** when a page's layout changed, have your screenshot script open both versions
+390 px wide as well, and look for sideways scrolling, overlaps and cut-off text. All fine: one line
+under Checked, no picture. If this change broke it, fix it, or show it and say so. Skip this for
+apps nobody opens on a phone.
+
+**A bug that was already there:** tell the user, and leave it alone. Mention it in the PR only if a
+reviewer would see it in the pictures.
+
 **Several pages:** repeat this for each one with its own folder, such as `--out "$PR/cart"` and
 `--out "$PR/checkout"`. The files are always called `before.png` and `after.png`, so a shared folder
 would overwrite them.
@@ -138,7 +165,7 @@ After:
 ```
 ````
 
-## 3. Write it
+## 4. Write it
 
 **Title:** what is different for the person using it, as an instruction, under 65 characters.
 "Charge the discounted total on invoices", not "Fix bug in invoice.js". Follow the repo's own
@@ -159,13 +186,19 @@ If the picture isn't a pair of screenshots, it takes the table's place.
 
 <!-- /beautiful-prs:picture -->
 
+**Look here first:** [`<file>:<line>`](<link>) <the choice made there, and why>
+
 ## What changes
 - <What someone will see or get differently.>
 - <What stays the same, if they would wonder.>
 
+## Try it yourself
+1. <How to open it.>
+2. <What to do.> <What you should see, with the exact text or number.>
+
 ## Checked
 - <What you did>: <what happened>
-- `<test command>`: <how many passed>. <What the new test covers.>
+- `<test command>`: <how many passed>. `<the new test>` fails on main and passes here.
 - **Not checked:** <the most likely thing to be wrong>
 
 ## Before you merge
@@ -206,16 +239,26 @@ the blank lines:
   The alt text says what the image shows. The row under the images is one short sentence each,
   about the same length: the longer one makes its picture bigger.
   Keep the two hidden comments: they mark the part that is safe to replace later.
+- **Look here first:** one or two places where a person's judgement matters: a choice that could
+  have gone the other way, or the part you are least sure of. Say what you chose and why, not
+  what the code does. Link the line in the commit you push:
+  `https://github.com/<owner>/<repo>/blob/<full commit id>/<file>#L<line>`. Leave it out if nothing
+  was a real choice.
 - **What changes:** behaviour, not files. Five bullets at most. Say what stays the same if a
   reviewer would wonder.
+- **Try it yourself:** two to four steps for someone who can't read the code, each with the exact
+  result to expect. Use only steps you ran and results you saw. Start from how to open it: a
+  preview link if the repo makes one, else the command. Leave it out if there is nothing to try
+  by hand, or if it would only repeat the picture.
 - **Checked:** run the tests that cover the change, then list only what you ran or saw.
-  If there are no tests, say so.
-  **Not checked** is required: name the most likely thing to be wrong that you did not test, or
+  If there are no tests, say so. Write "fails on main, passes here" only if you saw both.
+- **Not checked** is required: name the most likely thing to be wrong that you did not test, or
   write "nothing I know of".
 - **Before you merge:** migrations, new settings, deploy order, anyone who depends on the old
-  behaviour. Say what could break, and whether reverting is enough: deleted data, sent emails and
-  a changed public API don't come back with a revert. Give facts, not a verdict like "low risk".
-  Leave the section out when reverting undoes everything and nobody has to do anything.
+  behaviour. Say what could break, and whether reverting is enough: deleted data, sent emails,
+  payments taken and a changed public API don't come back with a revert. Give facts, not a verdict
+  like "low risk". Leave the section out when reverting undoes everything and nobody has to do
+  anything.
 
 Leave out file-by-file summaries, empty headings, emoji headings, praise for your own change
 ("robust", "comprehensive"), and "This PR…". If the text
@@ -225,7 +268,7 @@ around the picture is longer than one screen, cut what the diff already says.
 the top of the matching section. Don't add a "generated by" line, but if the project asks people
 to disclose AI help, do.
 
-## 4. Open it
+## 5. Open it
 
 Only when the user asked for a PR. Otherwise show them the title and body and stop.
 
@@ -235,10 +278,11 @@ gh pr create --title "…" --body-file "$PR/body.md" \
   --attach "$PR/before.png" --attach "$PR/after.png"
 ```
 
-Add one `--attach` for every image, such as `--attach "$PR/cart/before.png"`.
-`gh` uploads the files and swaps the links in the body. This needs `gh` 2.99 or newer and write
-access to the repo. If either is missing, open the PR without `--attach`, with `_Screenshots to
-follow_` in place of the table, then give the user the image paths and the table to drag them into.
+Add `--base <branch>` if the PR isn't for the default branch, and one `--attach` for every image,
+such as `--attach "$PR/cart/before.png"`. `gh` uploads the files and swaps the links in the body.
+This needs `gh` 2.99 or newer and write access to the repo. If either is missing, open the PR
+without `--attach`, with `_Screenshots to follow_` in place of the table, then give the user the
+image paths and the table to drag them into.
 
 If `gh` prints a PR link but exits with an error, the PR exists and some uploads failed. Attach
 those again with `gh pr edit`; don't create a second PR.
