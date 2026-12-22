@@ -20,6 +20,8 @@ npx skills add kofdarelli/beautiful-prs
 
 Ask your agent to open a PR, as you already do.
 
+<img src="assets/claude-and-chatgpt.jpg" width="640" alt="Two clay characters at a desk. The orange one types on a laptop while the mint and white robot circles something on a sheet of paper with a red marker.">
+
 ## One picture, then short text
 
 An agent can write 400 words about a change and still leave you hunting for it. This skill has one
@@ -123,5 +125,8 @@ The merge notes and logic diffs were inspired by Matt Pocock's
 [`show-me`](https://github.com/humanlayer/skills). Replacing only the picture on updates is an idea
 from Vercel Labs' [before-and-after](https://github.com/vercel-labs/before-and-after). Database
 diagrams are drawn by [Archify](https://github.com/tt-a1i/archify).
+
+The picture of the two characters is AI-generated. This project isn't affiliated with Anthropic or
+OpenAI.
 
 MIT licensed.
