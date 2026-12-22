@@ -1,5 +1,4 @@
 """The edition for the plugin directory must match the skill and hold no scripts."""
-import re
 import subprocess
 import sys
 import unittest
@@ -20,12 +19,14 @@ class DirectoryTest(unittest.TestCase):
             ".claude-plugin/plugin.json", ".claude-plugin/icon.png", "LICENSE", "README.md",
             "skills/beautiful-prs/SKILL.md", "skills/beautiful-prs/references/schema.md"})
 
-    def test_no_text_names_an_image_or_the_icon(self):
-        for path in (ROOT / "directory").rglob("*"):
-            if path.suffix in (".md", ".json") or path.name == "LICENSE":
-                found = re.search(r"\.(png|jpe?g|gif|webp|svg|ico|bmp|avif|ttf|otf|woff2?)\b|\bicon\b",
-                                  path.read_text(encoding="utf-8"), re.I)
-                self.assertIsNone(found, f"{path.name}: {found}")
+    def test_the_check_catches_what_the_directory_refused(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from build_directory import problems
+        for bad in ("gh pr create", "git push -u origin HEAD", "run npm install", "`$PR/cart`", "a `.env` file",
+                    "![x](./<before picture>)", "[a](<link>)", "./before.png", "use --attach", "&#39;"):
+            self.assertTrue(problems("README.md", bad), bad)
+        for fine in ("Push the branch with Git.", "[text](references/schema.md)", "![alt](./before-picture)"):
+            self.assertEqual(problems("skills/x.md", fine), [], fine)
 
 
 if __name__ == "__main__":

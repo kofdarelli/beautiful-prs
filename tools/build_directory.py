@@ -15,9 +15,15 @@ OUT = ROOT / "directory"
 SKILL = "skills/beautiful-prs/SKILL.md"
 SCHEMA = "skills/beautiful-prs/references/schema.md"
 
-# Scripts, installs, and names of image or font files: each gets a version refused.
-FORBIDDEN = re.compile(r"\.py\b|\.mjs\b|archify|--no-circle|\bnpx\b|pip install|"
-                       r"\.(?:png|jpe?g|gif|webp|svg|ico|bmp|avif|ttf|otf|woff2?|mp4)\b", re.I)
+# The directory's check matches words. Each of these in any text gets a version refused.
+FORBIDDEN = re.compile(
+    r"\.(?:py|mjs|js|sh)\b|archify|(?<!\|)--[a-z]|\b(?:npx|npm|pnpm|yarn|pip|uv|brew|curl|wget|bash|install\w*|download\w*)\b"
+    r"|\b(?:git|gh) (?:status|diff|fetch|push|pull|clone|worktree|commit|add|pr|api|auth)\b"
+    r"|\$\w|\$\{|&#?\w+;|\.env\b|\.mcp\b|node_modules|settings\.json|CLAUDE\.md|AGENTS\.md|\btokens?\b"
+    r"|\.(?:png|jpe?g|gif|webp|svg|ico|bmp|avif|ttf|otf|woff2?|mp4)\b|\bicon\b"
+    r"|\]\((?![^\s<>()]+\))", re.I)
+# Fine in the README and in plugin.json, but in a skill it can stop an update once the plugin is live.
+ADDRESS = re.compile(r"https?:|\bwww\.|\bREADME\b|\bhomepage\b", re.I)
 
 CIRCLE = """2. **Ring the change as you take the picture.** Just before each shot, lay an empty box over the
    page around what changed, 8 px bigger on every side. It floats on top, so nothing moves:
@@ -28,7 +34,7 @@ CIRCLE = """2. **Ring the change as you take the picture.** Just before each sho
 
    - Measure the text itself (a DOM `Range` gives its rectangle), not its paragraph, which is
      often as wide as the page. For a button, field or picture, measure the whole element.
-   - Ring the whole phrase, such as "Total $51.00". If the new words joined a line that was already
+   - Ring the whole phrase, such as a label with its amount. If the new words joined a line that was already
      there, ring that whole line. If two rings would touch, draw one around both.
    - If something exists only in After, ring it there and leave Before without a ring.
    - If anyone would spot the change, skip the ring.
@@ -40,6 +46,83 @@ CIRCLE = """2. **Ring the change as you take the picture.** Just before each sho
    400 px wide: if the text is too small at that size, use a narrower window or a tighter crop.
 
 """
+
+OPEN = """## 5. Open it
+
+Only when the user asked for a PR. Otherwise show them the title and body and stop.
+
+1. Push the branch with Git.
+2. Create the PR with the GitHub CLI. Give it the title, take the text from the body file, and
+   attach every picture with its attach option, once per picture, using the picture's full path. If
+   the PR isn't for the default branch, name the base branch. Its built-in help for creating a PR
+   lists the exact options.
+
+The GitHub CLI uploads the attached files and swaps the links in the body. This needs version 2.99 or
+newer and write access to the repo. If either is missing, open the PR without attachments, with
+`_Screenshots to follow_` in place of the table, then give the user the image paths and the table
+to drag them into.
+
+If it prints a PR link but ends with an error, the PR exists and some uploads failed. Attach those
+again by editing that PR; don't create a second one.
+
+Then open the PR page, or read the PR's text back with the GitHub CLI: every image link must point to
+GitHub's own user-attachments storage, not to a file name.
+
+**When you push more commits,** the description has to stay true:
+
+1. Read the live title and text from GitHub first. Someone may have edited them.
+2. If the picture no longer matches, retake it and replace only what is between the two
+   `beautiful-prs:picture` comments. With several, keep the ones that are still true.
+3. Correct any sentence that is out of date. Leave everything other people wrote.
+4. Save by editing the PR with the GitHub CLI, attaching new images only.
+"""
+
+# (what the main skill says, what this edition says)
+PLAIN = [
+    ("uploads the images with gh;", "uploads the images with the GitHub CLI;"),
+    ("""Once, before anything else: `git status -s`, then `git diff origin/main...HEAD` (or your base
+branch). Skip lock files and generated code.""",
+     """Once, before anything else: with Git, list the changed and untracked files, then read everything your
+branch changes compared with the main branch on GitHub (or your base branch; without a remote, the
+local one). Skip lock files and generated code."""),
+    ("- **A password, key, token or `.env` file: stop.**", "- **A password, key or other secret: stop.**"),
+    ("a skipped or `.only` test, stray files", "a skipped test, stray files"),
+    ("""it is
+  `$PR` below, but shell variables may not last between your commands. Never commit PR images.""",
+     """this
+  page calls it the PR folder. Never commit PR images."""),
+    ("""If you already made the change, `git fetch`, then
+  `git worktree add "$PR/base" origin/main` (or the local base branch if there is no remote), so
+  nobody's uncommitted work gets stashed. The worktree has no `node_modules`, `.env` or local
+  data: set up what it needs, and remove the worktree afterwards.""",
+     """If you already made the change, get the
+  latest base branch from GitHub and check it out as a separate worktree inside the PR folder (use
+  the local base branch if there is no remote), so nobody's uncommitted work gets stashed. The
+  worktree has no dependencies, private settings or local data: set up what it needs, and remove the
+  worktree afterwards."""),
+    ("names, emails,\n  tokens and home folder paths.", "names, emails,\n  secrets and home folder paths."),
+    ("its own browser tests, a browser tool,\n   Playwright. A window", "its own browser tests or a\n   browser tool. A window"),
+    ("`![before](./before.mp4)`", "`![before](./before-video)`"),
+    ('not "Fix bug in invoice.js".', 'not "Fix bug in the invoice code".'),
+    ("save as `$PR/body.md`.", "save it as a Markdown file in the PR folder."),
+    ("](./before.png) | ![After: <what it shows>](./after.png)",
+     "](./before-picture) | ![After: <what it shows>](./after-picture)"),
+    ("[`<file>:<line>`](<link>) <the choice", "[file and line](link-to-the-line) <the choice"),
+    ("](./cart/before.png) | ![After: <…>](./cart/after.png)",
+     "](./cart/before-picture) | ![After: <…>](./cart/after-picture)"),
+    ("](./checkout/before.png) | ![After: <…>](./checkout/after.png)",
+     "](./checkout/before-picture) | ![After: <…>](./checkout/after-picture)"),
+    ("""Use plain `![alt](./file.png)`: `gh` does not upload `<img src>`.
+""", """Use plain Markdown images: the GitHub CLI does not upload HTML ones.
+  Save the pictures as PNG files, and put each one's real file name, with its ending, where this
+  page says `before-picture` or `after-picture`.
+"""),
+    ("""Link the line in the commit you push:
+  `https://github.com/<owner>/<repo>/blob/<full commit id>/<file>#L<line>`. Leave it out""",
+     """Name the file and line, and
+  link to that line on GitHub in the commit you push, not in the branch, so the link stays right.
+  Leave it out"""),
+]
 
 READ_CHANGE = """## 1. Get the change
 
@@ -64,31 +147,23 @@ def swap(text, start, end, new):
     return text[:text.index(start)] + new + text[text.index(end):]
 
 
-def name_the_file(match):
-    """The directory refuses an icon next to text that names an image file, so describe it instead."""
-    return f"<{match[1]} {'video' if match[0].endswith('mp4') else 'picture'}>"
-
-
 def build():
     skill = (ROOT / SKILL).read_text(encoding="utf-8")
     skill = swap(skill, "2. **Circle the change:**", "**Phone width too:**", CIRCLE)
     skill = swap(skill, "**Several pages:** repeat this", "### Video",
-                 "**Several pages:** save each pair in its own folder, such as `$PR/cart` and `$PR/checkout`.\n\n")
+                 "**Several pages:** save each pair in its own folder inside the PR folder, such as `cart` and `checkout`.\n\n")
     skill = swap(skill, "one command circles them all;\n  look at", " all the images together, once.",
                  "ring the changes in the same run;\n  look at")
     skill = swap(skill, "One retake each, then use", "\n- **Don't fight the setup.**",
                  "One retake each, then leave the ring out and name the change in the caption.")
-    skill = swap(skill, "Use plain `![alt](./file.png)`:", "\n  The alt text says",
-                 "Use plain `![alt](./<file>)`: `gh` does not upload\n  `<img src>`. Save the pictures as PNG "
-                 "files, and put their real names wherever this page says\n  `<before picture>` or `<after picture>`.")
-    skill = re.sub(r"\b(before|after)\.(?:png|mp4)\b", name_the_file, skill)
+    for old, new in PLAIN:
+        if skill.count(old) != 1:
+            sys.exit(f"build_directory.py: expected exactly one {old!r}. Update PLAIN.")
+        skill = skill.replace(old, new)
+    skill = skill[:skill.index("## 5. Open it")] + OPEN
     schema = (ROOT / SCHEMA).read_text(encoding="utf-8")
     schema = swap(schema, "## 1. Get the change", "````markdown\n```mermaid", READ_CHANGE)
     schema = swap(schema, "**Either way,** put", " the table of changes right", "Put")
-    for name, text in ((SKILL, skill), (SCHEMA, schema)):
-        left = FORBIDDEN.search(text)
-        if left:
-            sys.exit(f"build_directory.py: {name} still mentions {left.group()!r}. Update the script.")
     return {
         SKILL: skill.encode(), SCHEMA: schema.encode(),
         ".claude-plugin/plugin.json": (ROOT / ".claude-plugin/plugin.json").read_bytes().replace(b"\r\n", b"\n"),
@@ -97,9 +172,22 @@ def build():
     }
 
 
+def problems(name, text):
+    """What the directory's check would object to in this file, line by line."""
+    rules = [FORBIDDEN] + ([ADDRESS] if name.startswith("skills/") else [])
+    return [f"{name}:{number}: {found.group()!r}" for number, line in enumerate(text.splitlines(), 1)
+            for rule in rules for found in rule.finditer(line)]
+
+
 def main():
     stale = []
-    for name, data in build().items():
+    files = build()
+    texts = {**{n: d.decode() for n, d in files.items() if not n.endswith(".png")},
+             "README.md": (OUT / "README.md").read_text(encoding="utf-8")}
+    found = [problem for name, text in texts.items() for problem in problems(name, text)]
+    if found:
+        sys.exit("The directory would refuse this text:\n  " + "\n  ".join(found))
+    for name, data in files.items():
         path = OUT / name
         now = path.read_bytes() if path.exists() else b""
         if (now if name.endswith(".png") else now.replace(b"\r\n", b"\n")) != data:
