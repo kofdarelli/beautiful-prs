@@ -124,6 +124,18 @@ local one). Skip lock files and generated code."""),
   Leave it out"""),
 ]
 
+# The link to this repo goes only into PRs made with the GitHub edition: Anthropic's directory doesn't
+# list software that serves advertisements, so the two directory editions leave it out.
+LINK = [
+    ("\n\n<sub>Built with the [Beautiful PRs](https://github.com/kofdarelli/beautiful-prs) skill</sub>\n```\n", "\n```\n"),
+    ("""- **The last line** links to this skill. Copy it as it is, once, at the very end. Leave it out if the user
+  doesn't want it, or if the repo has a rule against such lines. The first time you add it to a
+  user's PR, tell them in a few words that it is there and that they can say no.
+""", ""),
+    (""" If the last line
+   with the link is gone, someone took it out: don't put it back.""", ""),
+]
+
 READ_CHANGE = """## 1. Get the change
 
 Read the migration that will run, and the models, on both branches. Write the table and the diagram
@@ -139,6 +151,14 @@ in the column's comment.
 """
 
 
+def without_link(skill):
+    for old, new in LINK:
+        if skill.count(old) != 1:
+            sys.exit(f"Expected exactly one {old!r} in the skill. Update LINK.")
+        skill = skill.replace(old, new)
+    return skill
+
+
 def swap(text, start, end, new):
     """Replace everything from start up to end, and insist that both are there exactly once."""
     for mark in (start, end):
@@ -148,7 +168,7 @@ def swap(text, start, end, new):
 
 
 def build():
-    skill = (ROOT / SKILL).read_text(encoding="utf-8")
+    skill = without_link((ROOT / SKILL).read_text(encoding="utf-8"))
     skill = swap(skill, "2. **Circle the change:**", "**Phone width too:**", CIRCLE)
     skill = swap(skill, "**Several pages:** repeat this", "### Video",
                  "**Several pages:** save each pair in its own folder inside the PR folder, such as `cart` and `checkout`.\n\n")

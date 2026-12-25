@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
 
 
 class DirectoryTest(unittest.TestCase):
@@ -19,8 +20,15 @@ class DirectoryTest(unittest.TestCase):
             ".claude-plugin/plugin.json", ".claude-plugin/icon.png", "LICENSE", "README.md",
             "skills/beautiful-prs/SKILL.md", "skills/beautiful-prs/references/schema.md"})
 
+    def test_only_the_github_edition_adds_the_link(self):
+        from build_openai import package
+        skill = "skills/beautiful-prs/SKILL.md"
+        self.assertIn("Built with the [Beautiful PRs]", (ROOT / skill).read_text(encoding="utf-8"))
+        for text in ((ROOT / "directory" / skill).read_text(encoding="utf-8"), package()[skill].decode()):
+            self.assertNotIn("Built with", text)
+            self.assertNotIn("last line", text)
+
     def test_the_check_catches_what_the_directory_refused(self):
-        sys.path.insert(0, str(ROOT / "tools"))
         from build_directory import problems
         for bad in ("gh pr create", "git push -u origin HEAD", "run npm install", "`$PR/cart`", "a `.env` file",
                     "![x](./<before picture>)", "[a](<link>)", "./before.png", "use --attach", "&#39;"):

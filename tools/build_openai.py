@@ -11,6 +11,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+from build_directory import without_link
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "dist/beautiful-prs-openai.zip"
 SKILL = "skills/beautiful-prs/"
@@ -49,7 +51,7 @@ def package():
     """Every file in the ZIP, by its path there."""
     files = {p.relative_to(ROOT).as_posix(): p.read_bytes().replace(b"\r\n", b"\n")
              for p in sorted((ROOT / SKILL).rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
-    for name, change in ((SKILL + "SKILL.md", lambda t: swap(t, INTRO, USER_FIRST)),
+    for name, change in ((SKILL + "SKILL.md", lambda t: without_link(swap(t, INTRO, USER_FIRST))),
                          (SKILL + "references/schema.md", without_archify)):
         files[name] = change(files[name].decode()).encode()
     for name, source in ((".codex-plugin/plugin.json", "openai/.codex-plugin/plugin.json"),

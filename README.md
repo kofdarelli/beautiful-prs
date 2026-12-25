@@ -126,7 +126,12 @@ Customers with a discount code saw the full price on their invoice. Fixes #214.
 ## Before you merge
 - **Could break:** nothing outside invoices. The checkout page has its own total.
 - **To undo:** revert. Invoices already emailed keep whichever total they were sent with.
+
+<sub>Built with the [Beautiful PRs](https://github.com/kofdarelli/beautiful-prs) skill</sub>
 ```
+
+The small last line links back here, so people who like the PR can find the skill. Don't want it? Tell
+your agent "leave out the Beautiful PRs link". The plugin directory edition never adds it.
 
 Your repo's own pull request template wins if you have one. The full format is in
 [SKILL.md](skills/beautiful-prs/SKILL.md): plain text, easy to fork for your team.
