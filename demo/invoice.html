@@ -36,7 +36,7 @@
   const lines = [[2, 240], [3, 130], [12, 9.5]];
   const subtotal = lines.reduce((sum, [quantity, price]) => sum + quantity * price, 0);
   const discount = subtotal * 0.1;
-  const total = subtotal;
+  const total = subtotal - discount;
 
   const show = (id, text) => { document.getElementById(id).textContent = text; };
   const money = (amount) => '$' + amount.toFixed(2);
