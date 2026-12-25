@@ -262,8 +262,7 @@ the blank lines:
   like "low risk". Leave the section out when reverting undoes everything and nobody has to do
   anything.
 - **The last line** links to this skill. Copy it as it is, once, at the very end. Leave it out if the user
-  doesn't want it, or if the repo has a rule against such lines. The first time you add it to a
-  user's PR, tell them in a few words that it is there and that they can say no.
+  doesn't want it, or if the repo has a rule against such lines.
 
 Leave out file-by-file summaries, empty headings, emoji headings, praise for your own change
 ("robust", "comprehensive"), and "This PR…". If the text

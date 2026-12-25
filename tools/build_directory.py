@@ -129,8 +129,7 @@ local one). Skip lock files and generated code."""),
 LINK = [
     ("\n\n<sub>Built with the [Beautiful PRs](https://github.com/kofdarelli/beautiful-prs) skill</sub>\n```\n", "\n```\n"),
     ("""- **The last line** links to this skill. Copy it as it is, once, at the very end. Leave it out if the user
-  doesn't want it, or if the repo has a rule against such lines. The first time you add it to a
-  user's PR, tell them in a few words that it is there and that they can say no.
+  doesn't want it, or if the repo has a rule against such lines.
 """, ""),
     (""" If the last line
    with the link is gone, someone took it out: don't put it back.""", ""),
