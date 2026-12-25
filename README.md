@@ -6,7 +6,7 @@
 
 **Ask your agent to open a PR. Get one people can review in ten seconds.**
 
-[Install](#install) · [See a real one](https://github.com/kofdarelli/beautiful-prs/pull/1) · [How it works](#a-picture-first-then-short-text)
+[Watch the video](https://youtu.be/KL6BepzA5sc) (1 min) · [Install](#install) · [See a real one](https://github.com/kofdarelli/beautiful-prs/pull/1) · [How it works](#a-picture-first-then-short-text)
 
 <img src="assets/example.png" width="720" alt="A pull request with Before and After screenshots of an invoice. The total and the Pay button are circled in red in both.">
 
